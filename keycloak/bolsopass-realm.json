@@ -1,0 +1,71 @@
+{
+  "realm": "bolsopass",
+  "enabled": true,
+  "displayName": "BolsoPass",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      { "name": "CLIENT", "description": "Cliente comprador" },
+      { "name": "ORGANIZER", "description": "Organizador de eventos" },
+      { "name": "OPERATOR", "description": "Operador de portaria" },
+      { "name": "ADMIN", "description": "Administrador da plataforma" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "bolsopass-app",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:3000/*", "http://localhost:8080/*"],
+      "webOrigins": ["http://localhost:3000", "http://localhost:8080"]
+    }
+  ],
+  "users": [
+    {
+      "username": "gabriel",
+      "firstName": "Gabriel",
+      "lastName": "Silva",
+      "email": "gabriel@bolsopass.com",
+      "emailVerified": true,
+      "enabled": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Pass123!", "temporary": false }],
+      "realmRoles": ["CLIENT"]
+    },
+    {
+      "username": "beatriz",
+      "firstName": "Beatriz",
+      "lastName": "Organizadora",
+      "email": "beatriz@bolsopass.com",
+      "emailVerified": true,
+      "enabled": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Org123!", "temporary": false }],
+      "realmRoles": ["ORGANIZER"]
+    },
+    {
+      "username": "marcos",
+      "firstName": "Marcos",
+      "lastName": "Operador",
+      "email": "marcos@bolsopass.com",
+      "emailVerified": true,
+      "enabled": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Op123!", "temporary": false }],
+      "realmRoles": ["OPERATOR"]
+    },
+    {
+      "username": "ana",
+      "firstName": "Ana",
+      "lastName": "Administradora",
+      "email": "ana@bolsopass.com",
+      "emailVerified": true,
+      "enabled": true,
+      "requiredActions": [],
+      "credentials": [{ "type": "password", "value": "Admin123!", "temporary": false }],
+      "realmRoles": ["ADMIN"]
+    }
+  ]
+}

@@ -19,6 +19,9 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
+      - name: Run Static Java Linter (Checkstyle)
+        run: ./mvnw -B -ntp checkstyle:check
+
       - name: Execute Full Verification (Unit + Testcontainers + JaCoCo >= 70%)
         run: ./mvnw -B -ntp clean verify
 

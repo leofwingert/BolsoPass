@@ -4,8 +4,12 @@ import com.bolsopass.inventory.domain.ReservaExpiradaEvent;
 import com.bolsopass.inventory.domain.Reservation;
 import com.bolsopass.inventory.domain.Seat;
 import com.bolsopass.inventory.domain.SeatInventory;
+import com.bolsopass.inventory.domain.SeatAlreadyReservedException;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
@@ -19,9 +23,11 @@ public class InventoryService {
 
     private final Map<UUID, SeatInventory> inventoriesByEvent = new ConcurrentHashMap<>();
     private final Map<UUID, Reservation> reservationsIndex = new ConcurrentHashMap<>();
+    private final RedisTemplate<String, String> redisTemplate;
     private Clock clock = Clock.systemUTC();
 
-    public InventoryService() {
+    public InventoryService(RedisTemplate<String, String> redisTemplate) {
+        this.redisTemplate = redisTemplate;
         SeatInventory defaultInventory = getOrCreateInventory(DEFAULT_EVENT_ID);
         for (int i = 1; i <= 20; i++) {
             defaultInventory.registerSeat("A-" + i, "Pista Premium", 38500L);
@@ -49,9 +55,22 @@ public class InventoryService {
         } catch (IllegalArgumentException ex) {
             inventory.registerSeat(seatId, "Setor Geral", 38500L);
         }
-        Reservation reservation = inventory.reserveSeat(seatId, userId);
-        reservationsIndex.put(reservation.getReservationId(), reservation);
-        return reservation;
+
+        String lockKey = "seat-lock:" + eventId + ":" + seatId;
+        ValueOperations<String, String> values = redisTemplate.opsForValue();
+        Boolean acquired = values.setIfAbsent(lockKey, userId.toString(), Duration.ofSeconds(600));
+        if (Boolean.TRUE != acquired) {
+            throw new SeatAlreadyReservedException(seatId);
+        }
+
+        try {
+            Reservation reservation = inventory.reserveSeat(seatId, userId);
+            reservationsIndex.put(reservation.getReservationId(), reservation);
+            return reservation;
+        } catch (RuntimeException ex) {
+            redisTemplate.delete(lockKey);
+            throw ex;
+        }
     }
 
     public Reservation getReservationOrThrow(UUID reservationId) {
@@ -64,13 +83,29 @@ public class InventoryService {
 
     public void confirmReservation(UUID reservationId) {
         Reservation reservation = getReservationOrThrow(reservationId);
-        getOrCreateInventory(reservation.getEventId()).confirmReservationPayment(reservationId);
+        try {
+            getOrCreateInventory(reservation.getEventId()).confirmReservationPayment(reservationId);
+            redisTemplate.delete("seat-lock:" + reservation.getEventId() + ":" + reservation.getSeatId());
+        } catch (RuntimeException ex) {
+            redisTemplate.delete("seat-lock:" + reservation.getEventId() + ":" + reservation.getSeatId());
+            throw ex;
+        }
+    }
+
+    public void cancelReservation(UUID reservationId) {
+        Reservation reservation = getReservationOrThrow(reservationId);
+        getOrCreateInventory(reservation.getEventId()).cancelReservation(reservationId);
+        redisTemplate.delete("seat-lock:" + reservation.getEventId() + ":" + reservation.getSeatId());
     }
 
     public List<ReservaExpiradaEvent> expireAllOverdue() {
-        return inventoriesByEvent.values().stream()
+        List<ReservaExpiradaEvent> expiredEvents = inventoriesByEvent.values().stream()
                 .flatMap(inv -> inv.expireOverdueReservations().stream())
                 .toList();
+        expiredEvents.forEach(event -> redisTemplate.delete(
+                "seat-lock:" + event.eventId() + ":" + event.seatId()
+        ));
+        return expiredEvents;
     }
 }
 

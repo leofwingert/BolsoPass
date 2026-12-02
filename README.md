@@ -29,7 +29,7 @@ O desenvolvimento da plataforma está estruturado em quatro pacotes evolutivos:
 | **Pacote 1** | **Processo de Desenvolvimento e Requisitos** | **Concluído** | [`Pacote 1 - Processo de Desenvolvimento e Requisitos/`](Pacote%201%20-%20Processo%20de%20Desenvolvimento%20e%20Requisitos/) |
 | **Pacote 2** | **Arquitetura C4, Modelo de Dados, Kafka & DevOps** | **Concluído** | [`Pacote 2 - Arquitetura e Infraestrutura/`](Pacote%202%20-%20Arquitetura%20e%20Infraestrutura/) |
 | **Pacote 3** | **Checkpoint de Microsserviços e Testes $\ge 70\%$** | **Concluído** | [`Pacote 3 - Checkpoint do Desenvolvimento/`](Pacote%203%20-%20Checkpoint%20do%20Desenvolvimento/), [`src/`](src/) & [`tests/`](tests/) |
-| **Pacote 4** | Produto Completo com Docker Compose Unificado | Planejado | `docker-compose.yml` |
+| **Pacote 4** | Produto Completo com Docker Compose Unificado | **Concluído (`v1.0.0`)** | [`Pacote 4 - Produto Completo/`](Pacote%204%20-%20Produto%20Completo/) e [`docker-compose.yml`](docker-compose.yml) |
 
 ---
 

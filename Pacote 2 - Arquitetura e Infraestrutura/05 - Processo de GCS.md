@@ -113,4 +113,4 @@ O projeto adota [Semantic Versioning 2.0.0](https://semver.org/lang/pt-BR/) (`MA
 | **`v0.1.0`** | **Pacote 1 — Processo e Requisitos** | Processo com IA, Visão do Produto, 18 User Stories (Story Mapping + BDD), 8 RNFs (ISO 25010), FSM, Mockups High-Res e specs OpenAPI/AsyncAPI. | Concluído |
 | **`v0.2.0`** | **Pacote 2 — Arquitetura e Infraestrutura** | Arquitetura C4 (Níveis 1, 2 e 3), Modelo de Dados Conceitual, Topologia Kafka, Pipeline CI/CD e Processo de GCS. | Concluído |
 | **`v0.3.0`** | **Pacote 3 — Checkpoint do Desenvolvimento** | Implementação Java 21 / Spring Boot 3.3 dos 5 módulos (`src/`), 22 testes automatizados com Testcontainers e cobertura de domínio de **$93,38\%$ de instruções e $73,98\%$ de branches** no JaCoCo, workflows `.github/workflows/` e documentação atualizada. | Concluído |
-| **`v1.0.0`** | **Pacote 4 — Produto Completo** | Orquestração integral via `docker-compose.yml` unificado e homologação fim a fim de todos os contêineres. | Planejado |
+| **`v1.0.0`** | **Pacote 4 — Produto Completo** | Orquestração integral via `docker-compose.yml` unificado e homologação fim a fim de todos os contêineres. | Concluído |

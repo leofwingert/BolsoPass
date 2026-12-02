@@ -53,7 +53,7 @@ flowchart LR
   - `DomainModulesUnitTest`: valida RBAC, *rate limiting* (HTTP 429), rotação de Refresh Token com detecção de replay, capacidade de lotes do catálogo, assinatura criptográfica ECDSA P-256 offline ($< 5\text{ ms}$) e telemetria.
 
 ### 2.3 Testes de Integração (`TransactionalOutboxIntegrationTest`)
-- Sobe instância real do **PostgreSQL** via [Testcontainers](https://testcontainers.com/) (`postgres:15-alpine`) e broker **Apache Kafka** (`@EmbeddedKafka` com tópicos `pedidos.pagos` e `reservas.expiradas`).
+- Sobe instâncias reais de **PostgreSQL**, **Apache Kafka** e **Redis** via [Testcontainers](https://testcontainers.com/), com tópicos reais `pedidos.pagos` e `reservas.expiradas`.
 - Exercita:
   - Rotas REST de login JWT e rotação/revogação de Refresh Token.
   - 100 requisições HTTP `POST /api/v1/reservations` concorrentes confirmando $0\%$ de sobre-venda (1 resposta `201 Created` e 99 respostas `409 Conflict`).

@@ -66,10 +66,10 @@ status: pronto
 ---
 
 ### Pacote 4: Produto Completo
-- Link para o repositório Git contendo o produto completo e funcional.
-- Ambiente 100% orquestrado via `docker-compose.yml`.
-- Testes automatizados executando com sucesso através de [Testcontainers](https://testcontainers.com/) reais para PostgreSQL, Kafka e Redis.
-- Documentação técnica consolidada dos pacotes 1 e 2 atualizada.
+- **Concluído:** repositório Git contendo o produto completo e funcional.
+- **Concluído:** ambiente orquestrado via [`docker-compose.yml`](../docker-compose.yml).
+- **Concluído:** testes automatizados executados por JUnit e [Testcontainers](https://testcontainers.com/) para PostgreSQL, Kafka e Redis.
+- **Concluído:** documentação técnica consolidada em [`Pacote 4 - Produto Completo`](../Pacote%204%20-%20Produto%20Completo/).
 
 ---
 

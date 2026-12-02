@@ -22,12 +22,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.KafkaContainer;
+import org.testcontainers.utility.DockerImageName;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -46,33 +48,37 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@EmbeddedKafka(partitions = 3, topics = {"pedidos.pagos", "reservas.expiradas"})
 class TransactionalOutboxIntegrationTest {
 
     private static PostgreSQLContainer<?> postgresContainer;
+    private static KafkaContainer kafkaContainer;
+    private static GenericContainer<?> redisContainer;
 
     static {
-        try {
-            PostgreSQLContainer<?> container = new PostgreSQLContainer<>("postgres:15-alpine")
-                    .withDatabaseName("bolsopass_it")
-                    .withUsername("bolsopass")
-                    .withPassword("bolsopass");
-            container.start();
-            postgresContainer = container;
-        } catch (Throwable ex) {
-            postgresContainer = null;
-        }
+        System.setProperty("api.version", "1.44");
+        postgresContainer = new PostgreSQLContainer<>("postgres:15-alpine")
+                .withDatabaseName("bolsopass_it")
+                .withUsername("bolsopass")
+                .withPassword("bolsopass");
+        kafkaContainer = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.6.1"));
+        redisContainer = new GenericContainer<>(DockerImageName.parse("redis:7-alpine"))
+                .withExposedPorts(6379);
+
+        postgresContainer.start();
+        kafkaContainer.start();
+        redisContainer.start();
     }
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
-        if (postgresContainer != null && postgresContainer.isRunning()) {
-            registry.add("spring.datasource.url", postgresContainer::getJdbcUrl);
-            registry.add("spring.datasource.username", postgresContainer::getUsername);
-            registry.add("spring.datasource.password", postgresContainer::getPassword);
-            registry.add("spring.datasource.driver-class-name", postgresContainer::getDriverClassName);
-        }
-        registry.add("spring.kafka.bootstrap-servers", () -> "${spring.embedded.kafka.brokers}");
+        registry.add("spring.datasource.url", postgresContainer::getJdbcUrl);
+        registry.add("spring.datasource.username", postgresContainer::getUsername);
+        registry.add("spring.datasource.password", postgresContainer::getPassword);
+        registry.add("spring.datasource.driver-class-name", postgresContainer::getDriverClassName);
+        registry.add("spring.kafka.bootstrap-servers", kafkaContainer::getBootstrapServers);
+        registry.add("spring.data.redis.host", redisContainer::getHost);
+        registry.add("spring.data.redis.port", () -> redisContainer.getMappedPort(6379).toString());
+        registry.add("bolsopass.kafka.listener.auto-startup", () -> "false");
     }
 
     @Autowired
